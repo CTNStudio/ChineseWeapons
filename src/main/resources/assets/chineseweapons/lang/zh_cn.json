@@ -375,6 +375,7 @@
   "item.chineseweapons.song_dynasty_infantry_armor_helmet": "宋代步兵甲头盔",
   "item.chineseweapons.song_standing_shield": "宋代立盾",
   "item.chineseweapons.bed_crossbow_item": "床弩",
+  "item.chineseweapons.bed_crossbow_item.place_hint": "按下 蹲下 + 技能键 放置",
   "item.chineseweapons.spear_three_sword_bolt": "一枪三剑箭",
   "item.chineseweapons.tread_peg_bolt": "踏橛箭",
   "entity.chineseweapons.bed_crossbow": "床弩",

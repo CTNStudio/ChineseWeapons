@@ -356,6 +356,7 @@
   "item.chineseweapons.netherite_song_javelin": "Netherite Song Javelin",
   "item.chineseweapons.song_standing_shield": "Song Standing Shield",
   "item.chineseweapons.bed_crossbow_item": "Bed Crossbow",
+  "item.chineseweapons.bed_crossbow_item.place_hint": "Press Sneak + Skill Key to place",
   "item.chineseweapons.spear_three_sword_bolt": "Spear-Three-Sword Bolt",
   "item.chineseweapons.tread_peg_bolt": "Tread Peg Bolt",
   "entity.chineseweapons.bed_crossbow": "Bed Crossbow",

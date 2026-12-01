@@ -397,6 +397,7 @@
   "entity.chineseweapons.bed_crossbow": "床弩",
   "entity.chineseweapons.bed_crossbow_bolt": "床弩弩箭",
   "item.chineseweapons.bed_crossbow_item": "床弩",
+  "item.chineseweapons.bed_crossbow_item.place_hint": "按下 蹲下 + 技能鍵 放置",
   "item.chineseweapons.spear_three_sword_bolt": "一槍三劍箭",
   "item.chineseweapons.tread_peg_bolt": "踏橛箭",
   "message.chineseweapons.bed_crossbow.already_loaded": "床弩已裝填弩箭",

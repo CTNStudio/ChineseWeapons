@@ -276,10 +276,6 @@ public class BedCrossbowBoltEntity extends Entity {
         this.setPos(hit.getLocation().x + direction.getStepX() * 0.05D,
                 hit.getLocation().y + direction.getStepY() * 0.05D,
                 hit.getLocation().z + direction.getStepZ() * 0.05D);
-        if (this.getKind() == BedCrossbowBoltItem.BoltKind.SPEAR_THREE_SWORD) {
-            this.discard();
-            return;
-        }
         this.setDeltaMovement(Vec3.ZERO);
         this.setNoGravity(true);
         this.noPhysics = true;
@@ -394,12 +390,6 @@ public class BedCrossbowBoltEntity extends Entity {
         this.setNoGravity(true);
         this.noPhysics = true;
         this.stuckSupportPos = result.getBlockPos();
-
-        if (this.getKind() == BedCrossbowBoltItem.BoltKind.SPEAR_THREE_SWORD) {
-            this.playSound(SoundEvents.ARROW_HIT, 1.0F, 1.0F);
-            this.discard();
-            return;
-        }
 
         if (this.getKind() == BedCrossbowBoltItem.BoltKind.TREAD_PEG
                 && result.getDirection() == Direction.UP) {

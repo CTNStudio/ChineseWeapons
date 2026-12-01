@@ -421,6 +421,7 @@
   "item.chineseweapons.golden_middle_tang_dynasty_ming_guang_armor_boots": "Golden Mid Tang Mingguang Armor Boots",
   "emi.category.chineseweapons.weapon_casting_shaped": "Armor Forging",
   "item.chineseweapons.bed_crossbow_item": "Bed Crossbow",
+  "item.chineseweapons.bed_crossbow_item.place_hint": "Press Sneak + Skill Key to place",
   "item.chineseweapons.spear_three_sword_bolt": "Spear-Three-Sword Bolt",
   "item.chineseweapons.tread_peg_bolt": "Tread Peg Bolt",
   "entity.chineseweapons.bed_crossbow": "Bed Crossbow",
