@@ -1,5 +1,6 @@
 package net.mirrorloong.chineseweapons.item;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -10,7 +11,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -24,6 +27,7 @@ import net.mirrorloong.chineseweapons.entity.BedCrossbowEntity;
 import net.mirrorloong.chineseweapons.init.ChineseweaponsModEntities;
 
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -40,7 +44,16 @@ public class BedCrossbowItem extends Item {
         super(new Properties().durability(3000));
     }
 
+    @Override
+    public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("item.chineseweapons.bed_crossbow_item.place_hint")
+                .withStyle(ChatFormatting.GRAY));
+    }
+
     public static boolean startPlacement(ServerPlayer player, ItemStack stack) {
+        if (!player.isShiftKeyDown()) {
+            return false;
+        }
         UUID uuid = player.getUUID();
         if (PENDING.containsKey(uuid)) {
             return true;
