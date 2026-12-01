@@ -36,7 +36,11 @@ public class ShieldActionPacket implements ModPacket {
 
         BedCrossbowEntity operating = BedCrossbowEntity.findOperating(player);
         if (operating != null) {
-            operating.fireFromSkill(player);
+            if (player.isShiftKeyDown()) {
+                operating.recover(player);
+            } else {
+                operating.fireFromSkill(player);
+            }
             return;
         }
 
