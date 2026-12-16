@@ -208,7 +208,7 @@ public final class SectionBanner {
         }
 
         float scale = Math.max(0.01f, Math.min(2.0f, l.iconScale()));
-        int iconSize = Math.round(16 * scale);
+        int iconSize = 16;
         Component text = l.text();
         int textWidth = text != null ? font.width(text) : 0;
         int contentWidth = (l.iconId() != null ? iconSize + 2 : 0) + textWidth;
@@ -226,7 +226,8 @@ public final class SectionBanner {
                 pose.pushPose();
                 pose.translate(cur + 8, y + 1 + 8, 0);
                 pose.scale(scale, scale, 1);
-                g.renderItem(new ItemStack(icon), -8, -8);
+                pose.translate(-8, -8, 0);
+                g.renderItem(new ItemStack(icon), 0, 0);
                 pose.popPose();
             } else {
                 ResourceLocation tex = new ResourceLocation(l.iconId().getNamespace(), l.iconId().getPath());

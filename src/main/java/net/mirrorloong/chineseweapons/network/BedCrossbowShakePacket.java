@@ -7,10 +7,18 @@ public class BedCrossbowShakePacket implements ModPacket {
 
     public static final int ID = 6;
 
+    private final float strength;
+
     public BedCrossbowShakePacket() {
+        this(1.0F);
+    }
+
+    public BedCrossbowShakePacket(float strength) {
+        this.strength = strength;
     }
 
     public BedCrossbowShakePacket(FriendlyByteBuf buffer) {
+        this.strength = buffer.readFloat();
     }
 
     @Override
@@ -20,6 +28,7 @@ public class BedCrossbowShakePacket implements ModPacket {
 
     @Override
     public void encode(FriendlyByteBuf buffer) {
+        buffer.writeFloat(this.strength);
     }
 
     public static BedCrossbowShakePacket decode(FriendlyByteBuf buffer) {
@@ -27,6 +36,6 @@ public class BedCrossbowShakePacket implements ModPacket {
     }
 
     public void handleClient() {
-        BedCrossbowClientEvents.triggerCrossbowShake();
+        BedCrossbowClientEvents.triggerCrossbowShake(this.strength);
     }
 }

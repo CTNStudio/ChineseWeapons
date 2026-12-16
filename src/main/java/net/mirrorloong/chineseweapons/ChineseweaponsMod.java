@@ -56,6 +56,11 @@ public class ChineseweaponsMod implements ModInitializer {
 					new ResourceLocation(ChineseweaponsMod.MODID, "guduo")
 			));
 
+	public static final RegistryObject<SoundEvent> LOAD_AMMUNITION =
+			SOUNDS.register("load_ammunition", () -> SoundEvent.createVariableRangeEvent(
+					new ResourceLocation(ChineseweaponsMod.MODID, "load_ammunition")
+			));
+
 	private static final Random random = new Random();
 
 	@Override
@@ -85,6 +90,7 @@ public class ChineseweaponsMod implements ModInitializer {
 				ChineseWeaponsCombatEvents.init();
 		TangDynastyHorseJianProcedure.init();
 		net.mirrorloong.chineseweapons.item.BedCrossbowItem.init();
+		net.mirrorloong.chineseweapons.item.TractionTrebuchetItem.init();
 		tips.init();
 		DyeableItemCleanColor.init();
 		FaceGuardHelmetKHKeepFarProcedures.init();
@@ -128,5 +134,9 @@ public class ChineseweaponsMod implements ModInitializer {
 		});
 		actions.forEach(e -> e.getKey().run());
 		workQueue.removeAll(actions);
+
+		for (net.minecraft.server.level.ServerPlayer player : server.getPlayerList().getPlayers()) {
+			net.mirrorloong.chineseweapons.procedures.item.TrebuchetBombInventoryProcedure.tick(player);
+		}
 	}
 }

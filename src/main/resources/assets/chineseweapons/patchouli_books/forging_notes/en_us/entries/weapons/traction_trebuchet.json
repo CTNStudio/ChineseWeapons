@@ -1,0 +1,18 @@
+{
+  "sortnum": 9,
+  "name": "patchouli.chineseweapons.book.entries.weapons.traction_trebuchet.name",
+  "icon": "chineseweapons:traction_trebuchet",
+  "category": "chineseweapons:weapons",
+  "pages": [
+    {
+      "type": "spotlight",
+      "item": "chineseweapons:traction_trebuchet",
+      "text": "patchouli.chineseweapons.book.entries.weapons.traction_trebuchet.pages.0.text"
+    },
+    {
+      "type": "spotlight",
+      "item": "chineseweapons:traction_trebuchet",
+      "text": "patchouli.chineseweapons.book.entries.weapons.traction_trebuchet.pages.1.text"
+    }
+  ]
+}

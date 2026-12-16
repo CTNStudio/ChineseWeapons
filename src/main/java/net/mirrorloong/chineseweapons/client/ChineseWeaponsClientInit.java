@@ -21,6 +21,10 @@ public class ChineseWeaponsClientInit implements ClientModInitializer {
         //old api @Mod.EventBusSubscriber(CLIENT) -> new api BedCrossbowClientEvents.init() / BedCrossbowHudRenderer.init()
         BedCrossbowClientEvents.init();
         net.mirrorloong.chineseweapons.gui.BedCrossbowHudRenderer.init();
+        TractionTrebuchetClientEvents.init();
+        JavelinFirstPersonTransform.init();
+        net.mirrorloong.chineseweapons.gui.TractionTrebuchetHudRenderer.init();
+        net.mirrorloong.chineseweapons.renderer.TractionTrebuchetRopeRenderer.init();
 
         net.mirrorloong.chineseweapons.client.item.WeaponItemRenderer.init();
 

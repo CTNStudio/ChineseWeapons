@@ -6,5 +6,13 @@
         "name": "chineseweapons:metal-pipe-clang"
       }
     ]
+  },
+  "load_ammunition": {
+    "subtitle": "subtitles.chineseweapons.load_ammunition",
+    "sounds": [
+      {
+        "name": "chineseweapons:load-ammunition"
+      }
+    ]
   }
 }

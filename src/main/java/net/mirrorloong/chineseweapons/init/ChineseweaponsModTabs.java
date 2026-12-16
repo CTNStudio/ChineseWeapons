@@ -167,12 +167,6 @@ public class ChineseweaponsModTabs {
                         out.accept(ChineseweaponsModItems.GOLDEN_FACE_GUARD_HELMET.get());
                         out.accept(ChineseweaponsModItems.DIAMOND_FACE_GUARD_HELMET.get());
                         out.accept(ChineseweaponsModItems.NETHERITE_FACE_GUARD_HELMET.get());
-
-                        out.section(Component.translatable("item_group.chineseweapons.horse_armor"),
-                                0xFF31CFCC, 0xFFD4A24A, null,
-                                new ResourceLocation(ChineseweaponsMod.MODID, "diamond_tang_dynasty_horse_armor"), 0.9f,
-                                "middle");
-
                         out.accept(ChineseweaponsModItems.IRON_TANG_DYNASTY_HORSE.get());
                         out.accept(ChineseweaponsModItems.GOLDEN_TANG_DYNASTY_HORSE.get());
                         out.accept(ChineseweaponsModItems.DIAMOND_TANG_DYNASTY_HORSE.get());
@@ -223,8 +217,12 @@ public class ChineseweaponsModTabs {
                         out.accept(ChineseweaponsModItems.TangDynastyShield.get());
                         out.accept(ChineseweaponsModItems.SongStandingShield.get());
                         out.accept(ChineseweaponsModItems.BED_CROSSBOW_ITEM.get());
+                        out.accept(ChineseweaponsModItems.TRACTION_TREBUCHET.get());
                         out.accept(ChineseweaponsModItems.SPEAR_THREE_SWORD_BOLT.get());
                         out.accept(ChineseweaponsModItems.TREAD_PEG_BOLT.get());
+                        out.accept(ChineseweaponsModItems.CHINA_CALTROP.get());
+                        out.accept(ChineseweaponsModItems.IRON_CALTROP.get());
+                        out.accept(ChineseweaponsModItems.TRACTION_TREBUCHET_SHOOT.get());
 
                         out.section(Component.translatable("item_group.chineseweapons.materials_and_miscellaneous_items"),
                                 0xFFB17A43, 0xFFD4A24A, null,

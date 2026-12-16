@@ -60,6 +60,7 @@ public final class BedCrossbowClientEvents {
     private static double glideEndZ;
     private static int crossbowShakeTicks;
     private static float crossbowShakeSeed;
+    private static float crossbowShakeScale = 1.0F;
     private static double lastGroundX;
     private static double lastGroundZ;
     private static boolean registered;
@@ -103,7 +104,6 @@ public final class BedCrossbowClientEvents {
         if (BedCrossbowEntity.findOperating(player) == null) {
             return;
         }
-        model.crouching = true;
     }
 
     private static void applyOperatingPose(HumanoidModel<?> model, LivingEntity entity) {
@@ -127,6 +127,29 @@ public final class BedCrossbowClientEvents {
         model.leftArm.zRot = -ARM_BASE_Z_ROT;
     }
 
+    public static void applyChargeArmPose(HumanoidModel<?> model, HumanoidArm arm, float stroke) {
+        if (arm == HumanoidArm.RIGHT) {
+            model.rightArm.xRot = ARM_BASE_X_ROT + stroke;
+            model.rightArm.yRot = ARM_BASE_Y_ROT;
+            model.rightArm.zRot = ARM_BASE_Z_ROT;
+        } else {
+            model.leftArm.xRot = ARM_BASE_X_ROT + stroke;
+            model.leftArm.yRot = -ARM_BASE_Y_ROT;
+            model.leftArm.zRot = -ARM_BASE_Z_ROT;
+        }
+    }
+
+    public static float handStroke(float charge) {
+        if (charge >= 1.0F) {
+            return 0.0F;
+        }
+
+        float phase = charge * (float) (Math.PI * 8.0D);
+        float sine = Mth.sin(phase);
+        float amplitude = sine >= 0.0F ? HAND_UP_RADIANS : HAND_DOWN_RADIANS;
+        return -sine * amplitude;
+    }
+
     private static boolean onRenderHand(PoseStack poseStack, Player player, InteractionHand hand, net.minecraft.world.item.ItemStack stack,
                                         float partialTick, MultiBufferSource buffer, int packedLight) {
         LocalPlayer localPlayer = Minecraft.getInstance().player;
@@ -142,12 +165,12 @@ public final class BedCrossbowClientEvents {
             return true;
         }
         firstPersonArmsRendered = true;
-        renderFirstPersonArms(poseStack, buffer, packedLight, localPlayer);
+        renderFirstPersonArms(poseStack, buffer, packedLight, localPlayer, null);
         return true;
     }
 
-    private static void renderFirstPersonArms(PoseStack poseStack, MultiBufferSource buffer, int packedLight,
-                                              LocalPlayer player) {
+    public static void renderFirstPersonArms(PoseStack poseStack, MultiBufferSource buffer, int packedLight,
+                                             LocalPlayer player, Float strokeOverride) {
         EntityRenderer<?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
         if (!(renderer instanceof PlayerRenderer playerRenderer)) {
             return;
@@ -173,6 +196,11 @@ public final class BedCrossbowClientEvents {
             model.crouching = false;
             model.swimAmount = 0.0F;
             model.setupAnim(player, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+
+            if (strokeOverride != null) {
+                applyChargeArmPose(model, HumanoidArm.RIGHT, strokeOverride);
+                applyChargeArmPose(model, HumanoidArm.LEFT, strokeOverride);
+            }
 
             poseStack.pushPose();
             poseStack.scale(-1.0F, -1.0F, 1.0F);
@@ -389,7 +417,12 @@ public final class BedCrossbowClientEvents {
     }
 
     public static void triggerCrossbowShake() {
+        triggerCrossbowShake(1.0F);
+    }
+
+    public static void triggerCrossbowShake(float strength) {
         crossbowShakeTicks = 12;
+        crossbowShakeScale = Mth.clamp(strength, 0.05F, 1.0F);
         crossbowShakeSeed = (float) (Math.random() * Math.PI * 2.0D);
     }
 
@@ -404,19 +437,30 @@ public final class BedCrossbowClientEvents {
         LocalPlayer player = Minecraft.getInstance().player;
         float tick = player == null ? 0.0F : player.tickCount;
         float remain = crossbowShakeTicks / 12.0F;
-        float strength = remain * remain;
+        float strength = remain * remain * crossbowShakeScale;
         float phase = (tick + partialTick) * 2.0F + crossbowShakeSeed;
         return Mth.sin(phase) * 0.45F * strength;
     }
 
-    public static float shakePitch(float partialTick) {
+    public static float shakeRoll(float partialTick) {
         if (crossbowShakeTicks <= 0) {
             return 0.0F;
         }
         LocalPlayer player = Minecraft.getInstance().player;
         float tick = player == null ? 0.0F : player.tickCount;
         float remain = crossbowShakeTicks / 12.0F;
-        float strength = remain * remain;
+        float strength = remain * remain * crossbowShakeScale;
+        float phase = (tick + partialTick) * 2.0F + crossbowShakeSeed;
+        return Mth.cos(phase * 0.7F) * 0.18F * strength;
+    }
+
+    public static float shakePitch(float partialTick) {        if (crossbowShakeTicks <= 0) {
+            return 0.0F;
+        }
+        LocalPlayer player = Minecraft.getInstance().player;
+        float tick = player == null ? 0.0F : player.tickCount;
+        float remain = crossbowShakeTicks / 12.0F;
+        float strength = remain * remain * crossbowShakeScale;
         float phase = (tick + partialTick) * 2.0F + crossbowShakeSeed;
         return Mth.cos(phase * 1.3F) * 0.30F * strength;
     }

@@ -42,7 +42,14 @@ public class WCTRecipeSer implements RecipeSerializer<WCTRecipe> {
             }
             for (String jsonElement : jsonObject.getAsJsonObject("key").keySet()) {
                 JsonElement keyJson = jsonObject.getAsJsonObject("key").get(jsonElement);
-                KeyPattern.put(jsonElement, Ingredient.fromJson(keyJson));
+                if (keyJson.isJsonObject()
+                        && keyJson.getAsJsonObject().has("type")
+                        && PoisonPotionIngredient.ID.toString()
+                        .equals(keyJson.getAsJsonObject().get("type").getAsString())) {
+                    KeyPattern.put(jsonElement, PoisonPotionIngredient.ingredient());
+                } else {
+                    KeyPattern.put(jsonElement, Ingredient.fromJson(keyJson));
+                }
                 KeyPatternJson.put(jsonElement, keyJson);
             }
             for (int l = 1; l <= 9; ++l) {

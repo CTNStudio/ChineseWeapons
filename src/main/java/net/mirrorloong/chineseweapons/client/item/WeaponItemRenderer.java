@@ -77,6 +77,9 @@ public final class WeaponItemRenderer implements ModelLoadingPlugin {
         register(ChineseweaponsModItems.WOODEN_SKY_PIERCING_HALBERD.get(), "chineseweapons:item/wooden_sky_piercing_halberd_3d", "chineseweapons:textures/item/mini_wooden_sky_piercing_halberd.png");
         register(ChineseweaponsModItems.WOODEN_SONG_JAVENLIN.get(), "chineseweapons:item/wooden_song_javelin_3d", "chineseweapons:textures/item/mini_wooden_song_javelin.png");
         register(ChineseweaponsModItems.WOODEN_TANG_DYNASTY_HENG_SABER.get(), "chineseweapons:item/wooden_tang_dynasty_heng_saber_3d", "chineseweapons:textures/item/wooden_tang_dynasty_heng_saber.png");
+        register(ChineseweaponsModItems.CHINA_CALTROP.get(), "chineseweapons:item/china_caltrop_3d", "chineseweapons:textures/item/china_caltrop.png");
+        register(ChineseweaponsModItems.IRON_CALTROP.get(), "chineseweapons:item/ironcaltrop", "chineseweapons:textures/item/iron_caltrop.png");
+        register(ChineseweaponsModItems.TRACTION_TREBUCHET_SHOOT.get(), "chineseweapons:item/traction_trebuchet_shoot_3d", "chineseweapons:textures/item/traction_trebuchet_shoot.png");
         ModelLoadingPlugin.register(new WeaponItemRenderer());
     }
 

@@ -21,6 +21,7 @@ public final class NetworkHandler {
     private static final int ID_BED_CROSSBOW_RELEASE = BedCrossbowReleasePacket.ID;
     private static final int ID_BED_CROSSBOW_WIND = BedCrossbowWindPacket.ID;
     private static final int ID_BED_CROSSBOW_SHAKE = BedCrossbowShakePacket.ID;
+    private static final int ID_TRACTION_TREBUCHET_WIND = TractionTrebuchetWindPacket.ID;
 
     private NetworkHandler() {
     }
@@ -36,6 +37,7 @@ public final class NetworkHandler {
                     case ID_CASTING_TABLE_SLOT -> new ArmorcastingtableguiSlotMessage(payload).handle(player);
                     case ID_BED_CROSSBOW_RELEASE -> BedCrossbowReleasePacket.decode(payload).handle(player);
                     case ID_BED_CROSSBOW_WIND -> BedCrossbowWindPacket.decode(payload).handle(player);
+                    case ID_TRACTION_TREBUCHET_WIND -> TractionTrebuchetWindPacket.decode(payload).handle(player);
                     default -> ChineseweaponsMod.LOGGER.warn("Unknown packet id {} from {}", packetId, player.getName().getString());
                 }
             });

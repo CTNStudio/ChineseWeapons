@@ -232,6 +232,15 @@ public class ChineseweaponsModItems {
             () -> new BedCrossbowBoltItem(BedCrossbowBoltItem.BoltKind.TREAD_PEG,
                     new Item.Properties().stacksTo(16)));
 
+    public static final RegistryObject<Item> TRACTION_TREBUCHET = REGISTRY.register("traction_trebuchet",
+            TractionTrebuchetItem::new);
+    public static final RegistryObject<Item> CHINA_CALTROP = REGISTRY.register("china_caltrop",
+            () -> new TrebuchetBombItem(TrebuchetBombKind.CHINA_CALTROP));
+    public static final RegistryObject<Item> IRON_CALTROP = REGISTRY.register("iron_caltrop",
+            () -> new TrebuchetBombItem(TrebuchetBombKind.IRON_CALTROP));
+    public static final RegistryObject<Item> TRACTION_TREBUCHET_SHOOT = REGISTRY.register("traction_trebuchet_shoot",
+            () -> new TrebuchetBombItem(TrebuchetBombKind.SMOKE_BALL));
+
     public static final RegistryObject<Item> DIAMOND_TANG_DYNASTY_HORSE = REGISTRY.register("diamond_tang_dynasty_horse_armor", () -> new TangDynastyHorseItem(18, new ResourceLocation(ChineseweaponsMod.MODID, "textures/entities/horse/armor/diamond_tang_dynasty_horse_armor.png")));
     public static final RegistryObject<Item> IRON_TANG_DYNASTY_HORSE = REGISTRY.register("iron_tang_dynasty_horse_armor", () -> new TangDynastyHorseItem(8, new ResourceLocation(ChineseweaponsMod.MODID, "textures/entities/horse/armor/iron_tang_dynasty_horse_armor.png")));
     public static final RegistryObject<Item> NETHERITE_TANG_DYNASTY_HORSE = REGISTRY.register("netherite_tang_dynasty_horse_armor", () -> new TangDynastyHorseItem(25, new ResourceLocation(ChineseweaponsMod.MODID, "textures/entities/horse/armor/netherite_tang_dynasty_horse_armor.png")));

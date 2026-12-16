@@ -20,8 +20,14 @@ public final class HandRenderEvents {
                        MultiBufferSource buffer, int packedLight);
     }
 
+    public interface TransformHandler {
+        boolean transform(PoseStack poseStack, Player player, InteractionHand hand, ItemStack stack,
+                          float partialTick, float equipProgress, float swingProgress);
+    }
+
     private static final List<Handler> HANDLERS = new ArrayList<>();
     private static final List<FullHandler> FULL_HANDLERS = new ArrayList<>();
+    private static final List<TransformHandler> TRANSFORM_HANDLERS = new ArrayList<>();
 
     private HandRenderEvents() {
     }
@@ -32,6 +38,20 @@ public final class HandRenderEvents {
 
     public static void registerFull(FullHandler handler) {
         FULL_HANDLERS.add(handler);
+    }
+
+    public static void registerTransform(TransformHandler handler) {
+        TRANSFORM_HANDLERS.add(handler);
+    }
+
+    public static boolean invokeTransforms(PoseStack poseStack, Player player, InteractionHand hand, ItemStack stack,
+                                           float partialTick, float equipProgress, float swingProgress) {
+        boolean handled = false;
+        for (int i = 0; i < TRANSFORM_HANDLERS.size(); i++) {
+            handled |= TRANSFORM_HANDLERS.get(i).transform(poseStack, player, hand, stack,
+                    partialTick, equipProgress, swingProgress);
+        }
+        return handled;
     }
 
     public static boolean invokeAll(PoseStack poseStack, Player player, InteractionHand hand, ItemStack stack,

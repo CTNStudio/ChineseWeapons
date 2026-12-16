@@ -9,7 +9,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.mirrorloong.chineseweapons.entity.SongStandingShieldEntity;
 import net.mirrorloong.chineseweapons.entity.BedCrossbowEntity;
+import net.mirrorloong.chineseweapons.entity.TractionTrebuchetEntity;
 import net.mirrorloong.chineseweapons.item.BedCrossbowItem;
+import net.mirrorloong.chineseweapons.item.TractionTrebuchetItem;
 import net.mirrorloong.chineseweapons.item.SongStandingShield;
 import net.mirrorloong.chineseweapons.procedures.weapon.DaggerAxeItemFierceHookProcedure;
 import net.mirrorloong.chineseweapons.procedures.weapon.GlaiveItemStopRunProcedure;
@@ -33,6 +35,32 @@ public class ShieldActionPacket implements ModPacket {
 
         public void handle(ServerPlayer player) {
         if (player == null) return;
+
+        TractionTrebuchetEntity chargingTrebuchet = TractionTrebuchetEntity.findCharging(player);
+        if (chargingTrebuchet != null) {
+            if (player.isShiftKeyDown()) {
+                chargingTrebuchet.recover(player);
+            } else {
+                chargingTrebuchet.fire(player);
+            }
+            return;
+        }
+        if (TractionTrebuchetEntity.findOperating(player) != null) {
+            return;
+        }
+
+        if (player.isShiftKeyDown()) {
+            TractionTrebuchetEntity trebuchetTarget = TractionTrebuchetEntity.findTarget(player);
+            if (trebuchetTarget != null) {
+                trebuchetTarget.recover(player);
+                return;
+            }
+            ItemStack trebuchetHand = player.getMainHandItem();
+            if (trebuchetHand.getItem() instanceof TractionTrebuchetItem
+                    && TractionTrebuchetItem.startPlacement(player, trebuchetHand)) {
+                return;
+            }
+        }
 
         BedCrossbowEntity operating = BedCrossbowEntity.findOperating(player);
         if (operating != null) {

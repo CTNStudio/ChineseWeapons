@@ -5,6 +5,10 @@ import net.mirrorloong.chineseweapons.renderer.SongJavelinRenderer;
 import net.mirrorloong.chineseweapons.renderer.SongStandingShieldRenderer;
 import net.mirrorloong.chineseweapons.renderer.BedCrossbowRenderer;
 import net.mirrorloong.chineseweapons.renderer.BedCrossbowBoltRenderer;
+import net.mirrorloong.chineseweapons.renderer.TractionTrebuchetRenderer;
+import net.mirrorloong.chineseweapons.renderer.TractionTrebuchetPartRenderer;
+import net.mirrorloong.chineseweapons.renderer.TrebuchetBombRenderer;
+import net.mirrorloong.chineseweapons.renderer.BlockDisguiseRenderer;
 
 public class ChineseweaponsModEvents {
     //old api @SubscribeEvent registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) -> new api EntityRendererRegistry.register(...)
@@ -17,5 +21,13 @@ public class ChineseweaponsModEvents {
                 BedCrossbowRenderer::new);
                 EntityRendererRegistry.register(ChineseweaponsModEntities.BED_CROSSBOW_BOLT.get(),
                 BedCrossbowBoltRenderer::new);
+                EntityRendererRegistry.register(ChineseweaponsModEntities.TRACTION_TREBUCHET.get(),
+                TractionTrebuchetRenderer::new);
+                EntityRendererRegistry.register(ChineseweaponsModEntities.TRACTION_TREBUCHET_PART.get(),
+                TractionTrebuchetPartRenderer::new);
+                EntityRendererRegistry.register(ChineseweaponsModEntities.TREBUCHET_BOMB.get(),
+                TrebuchetBombRenderer::new);
+                EntityRendererRegistry.register(ChineseweaponsModEntities.BLOCK_DISGUISE.get(),
+                BlockDisguiseRenderer::new);
     }
 }

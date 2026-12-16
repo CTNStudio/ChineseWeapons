@@ -1,0 +1,29 @@
+{
+  "type": "chineseweapons:weapon_casting_shaped",
+  "pattern": [
+    "AAB",
+    "BCB",
+    "DDD"
+  ],
+  "main_material": {
+    "item": "minecraft:iron_ingot"
+  },
+  "key": {
+    "A": {
+      "item": "minecraft:bow"
+    },
+    "B": {
+      "item": "minecraft:string"
+    },
+    "C": {
+      "item": "minecraft:iron_block"
+    },
+    "D": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "count": 1,
+    "item": "chineseweapons:traction_trebuchet"
+  }
+}

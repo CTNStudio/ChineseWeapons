@@ -88,6 +88,19 @@ public final class BedCrossbowHudRenderer {
                 chargeTextX, chargeY - 2, 0xFFFFFFFF, true);
     }
 
+    public static void renderDurabilityBar(GuiGraphics graphics, ResourceLocation texture,
+                                           int x, int y, float ratio) {
+        graphics.blit(texture, x, y, 0, 0,
+                DURABILITY_WIDTH, DURABILITY_HEIGHT, DURABILITY_WIDTH, DURABILITY_HEIGHT);
+        maskDurabilityBar(graphics, x, y, ratio);
+    }
+
+    public static void renderChargeBar(GuiGraphics graphics, int x, int y, float ratio) {
+        graphics.blit(CHARGE_TEXTURE, x, y, 0, 0,
+                CHARGE_WIDTH, CHARGE_HEIGHT, CHARGE_WIDTH, CHARGE_HEIGHT);
+        maskChargeBar(graphics, x, y, ratio);
+    }
+
     private static void maskDurabilityBar(GuiGraphics graphics, int x, int y, float ratio) {
         int barX = x + 16;
         int barY = y + 7;

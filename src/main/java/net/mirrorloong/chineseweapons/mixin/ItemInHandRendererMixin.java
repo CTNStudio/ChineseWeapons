@@ -5,7 +5,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.mirrorloong.chineseweapons.client.event.HandRenderEvents;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,6 +34,27 @@ public class ItemInHandRendererMixin {
             return;
         }
         float partialTick = Minecraft.getInstance().getFrameTime();
+        if (HandRenderEvents.invokeTransforms(poseStack, player, hand, stack, partialTick,
+                equipProgress, swingProgress)) {
+            Minecraft minecraft = Minecraft.getInstance();
+            ItemRenderer itemRenderer = minecraft.getItemRenderer();
+            boolean leftHand = player.getMainArm() == HumanoidArm.LEFT;
+            ItemDisplayContext context;
+            if (hand == InteractionHand.MAIN_HAND) {
+                context = player.getMainArm() == HumanoidArm.RIGHT
+                        ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                        : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+            } else {
+                context = player.getMainArm() == HumanoidArm.RIGHT
+                        ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND
+                        : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
+            }
+            BakedModel model = itemRenderer.getModel(stack, player.level(), player, 0);
+            itemRenderer.render(stack, context, leftHand, poseStack, buffer,
+                    combinedLight, OverlayTexture.NO_OVERLAY, model);
+            ci.cancel();
+            return;
+        }
         if (HandRenderEvents.invokeAll(poseStack, player, hand, stack, partialTick, buffer, combinedLight)) {
             ci.cancel();
         }
