@@ -68,6 +68,7 @@ public final class BedCrossbowClientEvents {
     private static double glideEndZ;
     private static int crossbowShakeTicks;
     private static float crossbowShakeSeed;
+    private static float crossbowShakeScale = 1.0F;
 
     @OnlyIn(Dist.CLIENT)
     public static final class EnumParams {
@@ -108,18 +109,38 @@ public final class BedCrossbowClientEvents {
         }
 
         float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-        float stroke = handStroke(crossbow, partial);
+        float stroke = handStroke(crossbow.getCharge());
         float shake = handShake(crossbow, partial);
 
+        applyChargeArmPose(model, arm, stroke);
         if (arm == HumanoidArm.RIGHT) {
-            model.rightArm.xRot = ARM_BASE_X_ROT + stroke + shake;
+            model.rightArm.xRot += shake;
+        } else {
+            model.leftArm.xRot -= shake;
+        }
+    }
+
+    public static void applyChargeArmPose(HumanoidModel<?> model, HumanoidArm arm, float stroke) {
+        if (arm == HumanoidArm.RIGHT) {
+            model.rightArm.xRot = ARM_BASE_X_ROT + stroke;
             model.rightArm.yRot = ARM_BASE_Y_ROT;
             model.rightArm.zRot = ARM_BASE_Z_ROT;
         } else {
-            model.leftArm.xRot = ARM_BASE_X_ROT + stroke - shake;
+            model.leftArm.xRot = ARM_BASE_X_ROT + stroke;
             model.leftArm.yRot = -ARM_BASE_Y_ROT;
             model.leftArm.zRot = -ARM_BASE_Z_ROT;
         }
+    }
+
+    public static float handStroke(float charge) {
+        if (charge >= 1.0F) {
+            return 0.0F;
+        }
+
+        float phase = charge * (float) (Math.PI * 8.0D);
+        float sine = Mth.sin(phase);
+        float amplitude = sine >= 0.0F ? HAND_UP_RADIANS : HAND_DOWN_RADIANS;
+        return -sine * amplitude;
     }
 
     @SubscribeEvent
@@ -134,14 +155,15 @@ public final class BedCrossbowClientEvents {
         }
 
         event.setCanceled(true);
+        renderFirstPersonArms(event, player, OPERATING_POSE);
+    }
+
+    public static void renderFirstPersonArms(RenderHandEvent event, LocalPlayer player,
+                                             HumanoidModel.ArmPose pose) {
         if (firstPersonArmsRendered) {
             return;
         }
         firstPersonArmsRendered = true;
-        renderFirstPersonArms(event, player);
-    }
-
-    private static void renderFirstPersonArms(RenderHandEvent event, LocalPlayer player) {
         EntityRenderer<?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
         if (!(renderer instanceof PlayerRenderer playerRenderer)) {
             return;
@@ -166,8 +188,8 @@ public final class BedCrossbowClientEvents {
             model.attackTime = 0.0F;
             model.crouching = false;
             model.swimAmount = 0.0F;
-            model.rightArmPose = OPERATING_POSE;
-            model.leftArmPose = OPERATING_POSE;
+            model.rightArmPose = pose;
+            model.leftArmPose = pose;
             model.setupAnim(player, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
 
             PoseStack poseStack = event.getPoseStack();
@@ -339,7 +361,7 @@ public final class BedCrossbowClientEvents {
             return;
         }
         float remain = crossbowShakeTicks / 12.0F;
-        float strength = remain * remain;
+        float strength = remain * remain * crossbowShakeScale;
         float phase = (player.tickCount + (float) event.getPartialTick()) * 2.0F + crossbowShakeSeed;
         event.setYaw(event.getYaw() + Mth.sin(phase) * 0.45F * strength);
         event.setPitch(event.getPitch() + Mth.cos(phase * 1.3F) * 0.30F * strength);
@@ -347,7 +369,12 @@ public final class BedCrossbowClientEvents {
     }
 
     public static void triggerCrossbowShake() {
+        triggerCrossbowShake(1.0F);
+    }
+
+    public static void triggerCrossbowShake(float strength) {
         crossbowShakeTicks = 12;
+        crossbowShakeScale = Mth.clamp(strength, 0.05F, 1.0F);
         crossbowShakeSeed = (float) (Math.random() * Math.PI * 2.0D);
     }
 
@@ -443,17 +470,6 @@ public final class BedCrossbowClientEvents {
         }
 
         player.setXRot(Mth.clamp(player.getXRot(), -30.0F, 20.0F));
-    }
-
-    private static float handStroke(BedCrossbowEntity crossbow, float partialTick) {
-        if (crossbow.getCharge() >= 1.0F) {
-            return 0.0F;
-        }
-
-        float phase = crossbow.getCharge() * (float) (Math.PI * 8.0D);
-        float sine = Mth.sin(phase);
-        float amplitude = sine >= 0.0F ? HAND_UP_RADIANS : HAND_DOWN_RADIANS;
-        return -sine * amplitude;
     }
 
     private static float handShake(BedCrossbowEntity crossbow, float partialTick) {

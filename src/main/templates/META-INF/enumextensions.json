@@ -17,6 +17,15 @@
         "class": "net/mirrorloong/chineseweapons/client/BedCrossbowClientEvents$EnumParams",
         "field": "OPERATING_POSE_PROXY"
       }
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "CHINESEWEAPONS_TRACTION_TREBUCHET_OPERATE",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "net/mirrorloong/chineseweapons/client/TractionTrebuchetClientEvents$EnumParams",
+        "field": "OPERATING_POSE_PROXY"
+      }
     }
   ]
 }

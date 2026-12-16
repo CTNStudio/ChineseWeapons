@@ -48,8 +48,13 @@ public final class ChineseWeaponsKubeJSBindings {
     }
 
 
-    //设置骨朵让对方盾牌冷却触发概率 用法 ChineseWeapons.setGuduoHurtTargetCoolChanceChance('物品ID', 概率)
-    public static void setGuduoHurtTargetCoolChanceChance(String itemId, double chance) {
+    //设置骨朵让对方盾牌冷却触发概率 用法 ChineseWeapons.setGuduoVolumeChance('物品ID', 音量（0.0-1.0）)
+    public static void setGuduoVolumeChance(String itemId, double chance) {
+        WeaponScriptSettings.setChance(parseItemId(itemId), WeaponScriptSettings.Skill.GUDUO_VolumeChance, chance);
+    }
+
+    //设置骨朵让对方盾牌冷却触发概率 用法 ChineseWeapons.setGuduoHurtTargetCoolChance('物品ID', 概率)
+    public static void setGuduoHurtTargetCoolChance(String itemId, double chance) {
         WeaponScriptSettings.setChance(parseItemId(itemId), WeaponScriptSettings.Skill.GUDUO_TargetCoolChance, chance);
     }
 

@@ -8,10 +8,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.mirrorloong.chineseweapons.ChineseweaponsMod;
-import net.mirrorloong.chineseweapons.entity.BedCrossbowBoltEntity;
-import net.mirrorloong.chineseweapons.entity.BedCrossbowEntity;
-import net.mirrorloong.chineseweapons.entity.SongJavelinProjectile;
-import net.mirrorloong.chineseweapons.entity.SongStandingShieldEntity;
+import net.mirrorloong.chineseweapons.entity.*;
 
 public class ChineseweaponsModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES =
@@ -52,6 +49,30 @@ public class ChineseweaponsModEntities {
                             .clientTrackingRange(10)
                             .updateInterval(1)
                             .build(ChineseweaponsMod.MODID + ":bed_crossbow_bolt"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<TractionTrebuchetEntity>> TRACTION_TREBUCHET =
+            ENTITIES.register("traction_trebuchet",
+                    () -> EntityType.Builder.<TractionTrebuchetEntity>of(
+                                    (type, level) -> new TractionTrebuchetEntity(type, level), MobCategory.MISC)
+                            .build(ChineseweaponsMod.MODID + ":traction_trebuchet"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<TrebuchetBombEntity>> TREBUCHET_BOMB =
+            ENTITIES.register("trebuchet_bomb",
+                    () -> EntityType.Builder.<TrebuchetBombEntity>of(
+                                    (type, level) -> new TrebuchetBombEntity(type, level), MobCategory.MISC)
+                            .build(ChineseweaponsMod.MODID + ":trebuchet_bomb"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<TractionTrebuchetPartEntity>> TRACTION_TREBUCHET_PART =
+            ENTITIES.register("traction_trebuchet_part",
+                    () -> EntityType.Builder.<TractionTrebuchetPartEntity>of(
+                                    (type, level) -> new TractionTrebuchetPartEntity(type, level), MobCategory.MISC)
+                            .build(ChineseweaponsMod.MODID + ":traction_trebuchet_part"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BlockDisguiseEntity>> BLOCK_DISGUISE =
+            ENTITIES.register("block_disguise",
+                    () -> EntityType.Builder.<BlockDisguiseEntity>of(
+                                    (type, level) -> new BlockDisguiseEntity(type, level), MobCategory.MISC)
+                            .build(ChineseweaponsMod.MODID + ":block_disguise"));
 
     public static void register(IEventBus eventBus) {
         ENTITIES.register(eventBus);

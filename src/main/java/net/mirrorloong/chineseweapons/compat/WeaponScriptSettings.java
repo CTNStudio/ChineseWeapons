@@ -15,7 +15,8 @@ public final class WeaponScriptSettings {
         HIT_EFFECT,
         GLAIVE_DISMOUNT,
         GUDUO_STOPRIDING,
-        GUDUO_TargetCoolChance
+        GUDUO_TargetCoolChance,
+        GUDUO_VolumeChance
     }
 
     public enum ALLWeapon {

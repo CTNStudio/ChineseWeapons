@@ -137,7 +137,7 @@ public class SongJavelinItem extends FourBlockReachSwordItem {
         }
 
         float charge = Math.min(useDuration / 20.0F, 1.0F);
-        float velocity = this.attackSpeed * charge;
+        float velocity = this.attackSpeed * charge * (float) Math.sqrt(1.0D / 3.0D);
 
         if (!level.isClientSide) {
             if (!player.getAbilities().instabuild) {

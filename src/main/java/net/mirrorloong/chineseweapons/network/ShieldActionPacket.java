@@ -13,8 +13,10 @@ import net.minecraft.world.phys.Vec3;
 import net.mirrorloong.chineseweapons.ChineseweaponsMod;
 import net.mirrorloong.chineseweapons.entity.BedCrossbowEntity;
 import net.mirrorloong.chineseweapons.entity.SongStandingShieldEntity;
+import net.mirrorloong.chineseweapons.entity.TractionTrebuchetEntity;
 import net.mirrorloong.chineseweapons.item.BedCrossbowItem;
 import net.mirrorloong.chineseweapons.item.SongStandingShield;
+import net.mirrorloong.chineseweapons.item.TractionTrebuchetItem;
 import net.mirrorloong.chineseweapons.procedures.weapon.DaggerAxeItemFierceHookProcedure;
 import net.mirrorloong.chineseweapons.procedures.weapon.GlaiveItemStopRunProcedure;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -41,7 +43,33 @@ public record ShieldActionPacket() implements CustomPacketPayload {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
 
-            //床弩
+            TractionTrebuchetEntity chargingTrebuchet = TractionTrebuchetEntity.findCharging(player);
+            if (chargingTrebuchet != null) {
+                if (player.isShiftKeyDown()) {
+                    chargingTrebuchet.recover(player);
+                } else {
+                    chargingTrebuchet.fire(player);
+                }
+                return;
+            }
+            if (TractionTrebuchetEntity.findOperating(player) != null) {
+                return;
+            }
+
+            if (player.isShiftKeyDown()) {
+                TractionTrebuchetEntity trebuchetTarget = TractionTrebuchetEntity.findTarget(player);
+                if (trebuchetTarget != null) {
+                    trebuchetTarget.recover(player);
+                    return;
+                }
+                ItemStack mainHand = player.getMainHandItem();
+                if (mainHand.getItem() instanceof TractionTrebuchetItem
+                        && TractionTrebuchetItem.startPlacement(player, mainHand)) {
+                    return;
+                }
+            }
+
+			//床弩
             BedCrossbowEntity operating = BedCrossbowEntity.findOperating(player);
             if (operating != null) {
                 if (player.isShiftKeyDown()) {

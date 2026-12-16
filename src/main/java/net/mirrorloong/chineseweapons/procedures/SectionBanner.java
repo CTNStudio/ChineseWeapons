@@ -15,7 +15,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 
 import javax.annotation.Nullable;
 import java.lang.reflect.Field;
@@ -99,9 +99,8 @@ public final class SectionBanner extends CreativeModeTab {
     @EventBusSubscriber(value = Dist.CLIENT)
     public static final class Renderer {
         @SubscribeEvent
-        public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
-            Screen screen = event.getScreen();
-            if (!(screen instanceof CreativeModeInventoryScreen creative)) return;
+        public static void onContainerForeground(ContainerScreenEvent.Render.Foreground event) {
+            if (!(event.getContainerScreen() instanceof CreativeModeInventoryScreen creative)) return;
 
             CreativeModeTab tab = getSelectedTab();
             if (!(tab instanceof SectionBanner sectioned)) return;
@@ -115,14 +114,12 @@ public final class SectionBanner extends CreativeModeTab {
 
             GuiGraphics g = event.getGuiGraphics();
             Font font = creative.getMinecraft().font;
-            int guiLeft = creative.getGuiLeft();
-            int guiTop = creative.getGuiTop();
 
             for (Layout l : layouts) {
                 int screenRow = l.row() - visibleStart;
                 if (screenRow < 0 || screenRow >= VISIBLE_ROWS) continue;
-                int x = guiLeft + 9;
-                int y = guiTop + 18 + screenRow * 18;
+                int x = 9;
+                int y = 18 + screenRow * 18;
                 cwtab_render(g, font, x, y, l);
             }
         }
@@ -141,7 +138,7 @@ public final class SectionBanner extends CreativeModeTab {
             }
 
             float scale = Math.max(0.01f, Math.min(2.0f, l.iconScale()));
-            int iconSize = Math.round(16 * scale);
+            int iconSize = 16;
             Component text = l.text();
             int textWidth = text != null ? font.width(text) : 0;
             int contentWidth = (l.iconId() != null ? iconSize + 2 : 0) + textWidth;

@@ -117,7 +117,7 @@ public class WCTRecipeSer implements RecipeSerializer<WCTRecipe> {
             }
 
             JsonObject resultObject = jsonObject.getAsJsonObject("result");
-            ItemStack itemStack = parseItemStack(resultObject);
+            ItemStack itemStack = parseItemStack(ops, resultObject);
 
             if (itemStack.isEmpty()) {
                 throw new IllegalArgumentException("Result ItemStack cannot be empty");
@@ -140,7 +140,11 @@ public class WCTRecipeSer implements RecipeSerializer<WCTRecipe> {
         }
     }
 
-    private static ItemStack parseItemStack(JsonObject jsonObject) {
+    private static ItemStack parseItemStack(DynamicOps<JsonElement> ops, JsonObject jsonObject) {
+        if (jsonObject.has("id")) {
+            return ItemStack.CODEC.parse(ops, jsonObject)
+                    .result().orElse(ItemStack.EMPTY);
+        }
         if (!jsonObject.has("item")) {
             throw new IllegalArgumentException("Result must have 'item' field");
         }
@@ -197,7 +201,7 @@ public class WCTRecipeSer implements RecipeSerializer<WCTRecipe> {
         ItemStack result = recipe.getResultItem2();
         if (!result.isEmpty()) {
             JsonObject resultJson = new JsonObject();
-            resultJson.addProperty("item", BuiltInRegistries.ITEM.getKey(result.getItem()).toString());
+            resultJson.addProperty("id", BuiltInRegistries.ITEM.getKey(result.getItem()).toString());
             resultJson.addProperty("count", result.getCount());
             json.add("result", resultJson);
         }

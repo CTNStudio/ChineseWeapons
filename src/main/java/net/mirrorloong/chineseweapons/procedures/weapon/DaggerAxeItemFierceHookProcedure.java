@@ -23,6 +23,10 @@ import net.minecraft.resources.ResourceLocation;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
+import net.mirrorloong.chineseweapons.entity.BedCrossbowEntity;
+import net.mirrorloong.chineseweapons.entity.TractionTrebuchetEntity;
+import net.mirrorloong.chineseweapons.entity.TractionTrebuchetPartEntity;
+import net.minecraft.world.level.Level;
 import net.mirrorloong.chineseweapons.init.ChineseweaponsModItems;
 import net.mirrorloong.chineseweapons.procedures.armor.FootmenarmorcompletetestingProcedure;
 
@@ -56,6 +60,9 @@ public class DaggerAxeItemFierceHookProcedure {
                     Entity.class,
                     collisionBox,
                     candidate -> candidate != sourceEntity && candidate.isAlive()
+                            && !(candidate instanceof TractionTrebuchetEntity)
+                            && !(candidate instanceof TractionTrebuchetPartEntity)
+                            && !(candidate instanceof BedCrossbowEntity)
             );
 
             if (!hitEntities.isEmpty()) {
@@ -134,6 +141,7 @@ public class DaggerAxeItemFierceHookProcedure {
         if (!damaged) {
             return false;
         }
+        tryBoardCaptive(world, targetEntity, sourceEntity);
 
         float chance = getDismountChance(itemstack, targetEntity);
 
@@ -167,6 +175,41 @@ public class DaggerAxeItemFierceHookProcedure {
         }
 
         return true;
+    }
+
+    private static void tryBoardCaptive(LevelAccessor world, LivingEntity target, Entity sourceEntity) {
+        if (!(world instanceof Level level) || target.getVehicle() instanceof TractionTrebuchetEntity) {
+            return;
+        }
+        Player hooker = sourceEntity instanceof Player player ? player : null;
+        AABB targetBox = target.getBoundingBox().inflate(0.5D);
+        for (TractionTrebuchetPartEntity part : level.getEntitiesOfClass(
+                TractionTrebuchetPartEntity.class, targetBox)) {
+            if (!part.getBoundingBox().inflate(0.3D).intersects(targetBox)) {
+                continue;
+            }
+            Entity parent = level.getEntity(part.getParentId());
+            if (parent instanceof TractionTrebuchetEntity trebuchet
+                    && trebuchet.getCaptive() == null) {
+                trebuchet.queueCaptive(target, hooker);
+                trebuchet.boardCaptive(target, hooker);
+                return;
+            }
+        }
+        for (TractionTrebuchetEntity trebuchet : level.getEntitiesOfClass(
+                TractionTrebuchetEntity.class, target.getBoundingBox().inflate(3.0D))) {
+            if (trebuchet.getCaptive() == null
+                    && trebuchet.distanceToSqr(target) <= 9.0D) {
+                trebuchet.queueCaptive(target, hooker);
+                trebuchet.boardCaptive(target, hooker);
+                return;
+            }
+        }
+        for (TractionTrebuchetEntity trebuchet : level.getEntitiesOfClass(
+                TractionTrebuchetEntity.class, target.getBoundingBox().inflate(8.0D))) {
+            trebuchet.queueCaptive(target, hooker);
+            return;
+        }
     }
 
     private static float getDismountChance(ItemStack itemstack, LivingEntity targetEntity) {

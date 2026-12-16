@@ -594,6 +594,12 @@ public class BedCrossbowEntity extends Entity {
             return;
         }
 
+        MobEffectInstance slow = operator.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        if (slow == null || slow.getDuration() <= 1) {
+            operator.addEffect(new MobEffectInstance(
+                    MobEffects.MOVEMENT_SLOWDOWN, 40, 3, false, false));
+        }
+
         Vec3 winch = this.getWinchAxleCenter();
         double dx = operator.getX() - winch.x;
         double dz = operator.getZ() - winch.z;

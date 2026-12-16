@@ -1,10 +1,7 @@
 package net.mirrorloong.chineseweapons.init;
 
 import net.mirrorloong.chineseweapons.ChineseweaponsMod;
-import net.mirrorloong.chineseweapons.renderer.BedCrossbowBoltRenderer;
-import net.mirrorloong.chineseweapons.renderer.BedCrossbowRenderer;
-import net.mirrorloong.chineseweapons.renderer.SongJavelinRenderer;
-import net.mirrorloong.chineseweapons.renderer.SongStandingShieldRenderer;
+import net.mirrorloong.chineseweapons.renderer.*;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -27,5 +24,17 @@ public class ChineseweaponsModEvents {
 
         event.registerEntityRenderer(ChineseweaponsModEntities.BED_CROSSBOW_BOLT.get(),
                 BedCrossbowBoltRenderer::new);
+
+        event.registerEntityRenderer(ChineseweaponsModEntities.TRACTION_TREBUCHET.get(),
+                TractionTrebuchetRenderer::new);
+
+        event.registerEntityRenderer(ChineseweaponsModEntities.TREBUCHET_BOMB.get(),
+                TrebuchetBombRenderer::new);
+
+        event.registerEntityRenderer(ChineseweaponsModEntities.TRACTION_TREBUCHET_PART.get(),
+                TractionTrebuchetPartRenderer::new);
+
+        event.registerEntityRenderer(ChineseweaponsModEntities.BLOCK_DISGUISE.get(),
+                BlockDisguiseRenderer::new);
     }
 }

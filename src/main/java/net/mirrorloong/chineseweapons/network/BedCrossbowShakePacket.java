@@ -8,14 +8,21 @@ import net.mirrorloong.chineseweapons.ChineseweaponsMod;
 import net.mirrorloong.chineseweapons.client.BedCrossbowClientEvents;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record BedCrossbowShakePacket() implements CustomPacketPayload {
+public record BedCrossbowShakePacket(float strength) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<BedCrossbowShakePacket> TYPE =
             new CustomPacketPayload.Type<>(
                     ResourceLocation.fromNamespaceAndPath(ChineseweaponsMod.MODID, "bed_crossbow_shake"));
 
     public static final StreamCodec<FriendlyByteBuf, BedCrossbowShakePacket> STREAM_CODEC =
-            StreamCodec.unit(new BedCrossbowShakePacket());
+            StreamCodec.of(
+                    (buffer, packet) -> buffer.writeFloat(packet.strength),
+                    buffer -> new BedCrossbowShakePacket(buffer.readFloat())
+            );
+
+    public BedCrossbowShakePacket() {
+        this(1.0F);
+    }
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
@@ -23,6 +30,6 @@ public record BedCrossbowShakePacket() implements CustomPacketPayload {
     }
 
     public static void handle(BedCrossbowShakePacket packet, IPayloadContext context) {
-        context.enqueueWork(BedCrossbowClientEvents::triggerCrossbowShake);
+        context.enqueueWork(() -> BedCrossbowClientEvents.triggerCrossbowShake(packet.strength));
     }
 }

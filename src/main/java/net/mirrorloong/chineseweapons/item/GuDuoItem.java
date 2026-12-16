@@ -6,6 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -20,6 +21,7 @@ import net.minecraft.world.item.Tier;
 import net.minecraft.world.phys.Vec3;
 import net.mirrorloong.chineseweapons.ChineseweaponsMod;
 import net.mirrorloong.chineseweapons.compat.WeaponScriptSettings;
+import net.mirrorloong.chineseweapons.entity.TractionTrebuchetEntity;
 import net.mirrorloong.chineseweapons.init.ChineseWeaponsModEffects;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -70,10 +72,18 @@ public class GuDuoItem extends SixBlockReachSwordItem {
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (!attacker.level().isClientSide()) {
+            boolean captive = target.getVehicle() instanceof TractionTrebuchetEntity trebuchet
+                    && trebuchet.isCaptive(target);
+            if (captive && target.getVehicle() instanceof TractionTrebuchetEntity trebuchet) {
+                trebuchet.lockCaptive();
+                if (attacker instanceof ServerPlayer serverPlayer) {
+                    TractionTrebuchetEntity.awardAdvancement(serverPlayer, "please_die");
+                }
+            }
             if (attacker instanceof Player player && !player.getCooldowns().isOnCooldown(stack.getItem())) {
                 if (!attacker.onGround()) {
                     HurtFlyyy(stack, target, attacker);
-                } else if (attacker.isShiftKeyDown()) {
+                } else if (attacker.isShiftKeyDown() && !captive) {
                     HurtStopHo(stack, target, attacker);
                 } else {
                     DFHurt(stack, target, attacker);
@@ -106,13 +116,13 @@ public class GuDuoItem extends SixBlockReachSwordItem {
     private static void HurtShieldBreak(LivingEntity target, ItemStack stack) {
         if (!(target instanceof Player victim)) return;
 
-        float CoolChance = WeaponScriptSettings.getChance(
+        double CoolChance = WeaponScriptSettings.getThreshold(
                 stack.getItem(),
-                WeaponScriptSettings.Skill.GUDUO_TargetCoolChance, 0.6F);
+                WeaponScriptSettings.ALLWeapon.GUDUO_HURTSKILLTICK, 0.6D);
 
         double CoolTick = WeaponScriptSettings.getThreshold(
                 stack.getItem(),
-                WeaponScriptSettings.ALLWeapon.GUDUO_TargetCoolTICK, 40D);
+                WeaponScriptSettings.ALLWeapon.GUDUO_HURTSKILLTICK, 40D);
 
         if (victim.getRandom().nextFloat() >= CoolChance) return;
         victim.getCooldowns().addCooldown(Items.SHIELD, (int) CoolTick);
@@ -123,12 +133,17 @@ public class GuDuoItem extends SixBlockReachSwordItem {
     }
 
     private static void HurtFlyyy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+
+        float Volume = WeaponScriptSettings.getChance(
+                stack.getItem(),
+                WeaponScriptSettings.Skill.GUDUO_VolumeChance, 0.2F);
+
         attacker.level().playSound(
                 null,
                 attacker.blockPosition(),
                 ChineseweaponsMod.GUDUO.get(),
                 SoundSource.PLAYERS,
-                0.2F,
+                Volume,
                 1.0F
         );
 
