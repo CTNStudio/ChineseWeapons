@@ -26,6 +26,8 @@ public class ChineseweaponsModModels {
         event.registerLayerDefinition(ModelSongStandingShield.LAYER_LOCATION, ModelSongStandingShield::createBodyLayer);
         event.registerLayerDefinition(Modelbed_crossbow.LAYER_LOCATION, Modelbed_crossbow::createBodyLayer);
         event.registerLayerDefinition(Modelbed_crossbow_bolt.LAYER_LOCATION, Modelbed_crossbow_bolt::createBodyLayer);
+        event.registerLayerDefinition(Modeltraction_trebuchet.LAYER_LOCATION, Modeltraction_trebuchet::createBodyLayer);
+        event.registerLayerDefinition(Modeltraction_trebuchet_shoot.LAYER_LOCATION, Modeltraction_trebuchet_shoot::createBodyLayer);
         event.registerLayerDefinition(Modelsong_dynasty_infantry_armor.LAYER_LOCATION, Modelsong_dynasty_infantry_armor::createBodyLayer);
         event.registerLayerDefinition(Modelface_guard.LAYER_LOCATION, Modelface_guard::createBodyLayer);
 	}

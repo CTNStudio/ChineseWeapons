@@ -4,9 +4,14 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.server.level.ServerPlayer;
+import net.mirrorloong.chineseweapons.procedures.item.TrebuchetBombInventoryProcedure;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.event.entity.EntityMountEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraft.world.entity.LivingEntity;
+import net.mirrorloong.chineseweapons.entity.TractionTrebuchetEntity;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.registries.DeferredRegister;
@@ -19,6 +24,8 @@ import net.mirrorloong.chineseweapons.network.*;
 import net.mirrorloong.chineseweapons.procedures.SectionBanner;
 import net.mirrorloong.chineseweapons.recipes.DeferredRecipe;
 import net.mirrorloong.chineseweapons.recipes.DyeableArmorRecipe;
+import net.mirrorloong.chineseweapons.recipes.PoisonPotionIngredient;
+import net.minecraftforge.common.crafting.CraftingHelper;
 import net.mirrorloong.chineseweapons.compat.WeaponScriptSettings;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
@@ -62,6 +69,11 @@ public class ChineseweaponsMod {
                     new ResourceLocation(ChineseweaponsMod.MODID, "guduo")
             ));
 
+    public static final RegistryObject<SoundEvent> LOAD_AMMUNITION =
+            SOUNDS.register("load_ammunition", () -> SoundEvent.createVariableRangeEvent(
+                    new ResourceLocation(ChineseweaponsMod.MODID, "load_ammunition")
+            ));
+
     //握手
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MODID, "main"), () -> "1", "1"::equals, "1"::equals);
@@ -72,6 +84,8 @@ public class ChineseweaponsMod {
         MinecraftForge.EVENT_BUS.register(this);
         DeferredRecipe.DeferredRecipeSer.register(bus);
         DeferredRecipe.DeferredRecipe.register(bus);
+        CraftingHelper.register(PoisonPotionIngredient.ID,
+                PoisonPotionIngredient.Serializer.INSTANCE);
         DeferredGui.Deferred.register(bus);
         ChineseweaponsModBlocks.REGISTRY.register(bus);
         ChineseweaponsModItems.REGISTRY.register(bus);
@@ -85,6 +99,17 @@ public class ChineseweaponsMod {
         bus.addListener(ChineseweaponsMod::network);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             bus.addListener(ChineseweaponsMod::registerKeys);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEntityMount(EntityMountEvent event) {
+        if (event.isDismounting()
+                && event.getEntityMounting() instanceof LivingEntity living
+                && event.getEntityBeingMounted() instanceof TractionTrebuchetEntity trebuchet
+                && trebuchet.isCaptive(living)
+                && !trebuchet.isCaptiveEscapeInProgress()) {
+            event.setCanceled(true);
         }
     }
 
@@ -131,11 +156,26 @@ public class ChineseweaponsMod {
                 BedCrossbowShakePacket::encode,
                 BedCrossbowShakePacket::new,
                 BedCrossbowShakePacket::handle);
+        ChineseweaponsMod.CHANNEL.registerMessage(
+                6,
+                TractionTrebuchetWindPacket.class,
+                TractionTrebuchetWindPacket::encode,
+                TractionTrebuchetWindPacket::new,
+                TractionTrebuchetWindPacket::handle);
     }
 
 	private static final Random random = new Random();
 	@Mod.EventBusSubscriber(modid = ChineseweaponsMod.MODID,bus= Mod.EventBusSubscriber.Bus.FORGE)
 	public static class ForgeEvent{
+		@SubscribeEvent
+		public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+			if (event.phase != TickEvent.Phase.END
+					|| !(event.player instanceof ServerPlayer player)) {
+				return;
+			}
+			TrebuchetBombInventoryProcedure.tick(player);
+		}
+
 		@SubscribeEvent
 		public static void onLivingHurt(LivingHurtEvent event){
 			if( event.getEntity().getVehicle() !=null){
@@ -180,5 +220,4 @@ public class ChineseweaponsMod {
 			workQueue.removeAll(actions);
 		}
 	}
-
 }

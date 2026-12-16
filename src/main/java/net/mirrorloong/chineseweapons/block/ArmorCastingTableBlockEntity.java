@@ -9,7 +9,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.mirrorloong.chineseweapons.item.TrebuchetBombItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,8 +64,8 @@ public class ArmorCastingTableBlockEntity extends BlockEntity {
     public static void serverTick(Level level, BlockPos pos, BlockState state, ArmorCastingTableBlockEntity be) {
         if (!(level instanceof ServerLevel serverLevel)) return;
 
-        WCTRecipe recipe = be.findMatchingRecipe(serverLevel);
-        boolean hasRecipe = recipe != null;
+        ItemStack result = be.findResult(serverLevel);
+        boolean hasRecipe = !result.isEmpty();
 
         if (hasRecipe != be.lastHasRecipe || be.progress != be.lastProgress) {
             be.lastHasRecipe = hasRecipe;
@@ -72,13 +74,13 @@ public class ArmorCastingTableBlockEntity extends BlockEntity {
         }
 
         if (be.isFinished()) {
-            if (be.output.getItem(0).isEmpty() && recipe != null) {
-                be.output.setItem(0, recipe.getResultItem2());
+            if (be.output.getItem(0).isEmpty() && !result.isEmpty()) {
+                be.output.setItem(0, result.copy());
             }
             return;
         }
 
-        if (recipe == null) {
+        if (result.isEmpty()) {
             if (be.progress != 0 || be.stepTimer != 0) {
                 be.resetProgress();
                 be.setChanged();
@@ -88,7 +90,7 @@ public class ArmorCastingTableBlockEntity extends BlockEntity {
         }
 
         if (be.output.getItem(0).isEmpty()) {
-            be.output.setItem(0, recipe.getResultItem2());
+            be.output.setItem(0, result.copy());
         }
 
         be.stepTimer++;
@@ -151,6 +153,58 @@ public class ArmorCastingTableBlockEntity extends BlockEntity {
         for (int i = 0; i < input.getContainerSize(); i++) {
             input.removeItem(i, 1);
         }
+    }
+
+    private ItemStack findResult(ServerLevel level) {
+        ItemStack bombUpgrade = this.findBombUpgradeResult();
+        if (!bombUpgrade.isEmpty()) {
+            return bombUpgrade;
+        }
+        WCTRecipe recipe = this.findMatchingRecipe(level);
+        return recipe == null ? ItemStack.EMPTY : recipe.getResultItem2();
+    }
+
+    private ItemStack findBombUpgradeResult() {
+        ItemStack bombStack = ItemStack.EMPTY;
+        boolean redstone = false;
+        boolean gunpowder = false;
+        int materialStacks = 0;
+        for (int i = 0; i < 9; i++) {
+            ItemStack stack = input.getItem(i);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (stack.getItem() instanceof TrebuchetBombItem) {
+                if (!bombStack.isEmpty()) {
+                    return ItemStack.EMPTY;
+                }
+                bombStack = stack;
+            } else if (stack.is(Items.REDSTONE)) {
+                redstone = true;
+                materialStacks++;
+            } else if (stack.is(Items.GUNPOWDER)) {
+                gunpowder = true;
+                materialStacks++;
+            } else {
+                return ItemStack.EMPTY;
+            }
+        }
+        if (bombStack.isEmpty() || materialStacks != 1 || redstone == gunpowder) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack main = input.getItem(9);
+        if (redstone && !main.is(Items.REDSTONE)) {
+            return ItemStack.EMPTY;
+        }
+        if (gunpowder && !main.is(Items.GUNPOWDER)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack result = bombStack.copy();
+        result.setCount(1);
+        int fuse = TrebuchetBombItem.getFuseTicks(bombStack);
+        fuse = redstone ? fuse + 20 : Math.max(0, fuse - 20);
+        TrebuchetBombItem.setFuseTicks(result, fuse);
+        return result;
     }
 
     private WCTRecipe findMatchingRecipe(ServerLevel level) {

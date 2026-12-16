@@ -24,5 +24,17 @@ public class ChineseweaponsModEvents {
 
         event.registerEntityRenderer(ChineseweaponsModEntities.BED_CROSSBOW_BOLT.get(),
                 BedCrossbowBoltRenderer::new);
+
+        event.registerEntityRenderer(ChineseweaponsModEntities.TRACTION_TREBUCHET.get(),
+                TractionTrebuchetRenderer::new);
+
+        event.registerEntityRenderer(ChineseweaponsModEntities.TREBUCHET_BOMB.get(),
+                TrebuchetBombRenderer::new);
+
+        event.registerEntityRenderer(ChineseweaponsModEntities.TRACTION_TREBUCHET_PART.get(),
+                TractionTrebuchetPartRenderer::new);
+
+        event.registerEntityRenderer(ChineseweaponsModEntities.BLOCK_DISGUISE.get(),
+                BlockDisguiseRenderer::new);
     }
 }

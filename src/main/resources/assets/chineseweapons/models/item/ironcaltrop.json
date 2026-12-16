@@ -1,0 +1,6 @@
+{
+  "parent": "chineseweapons:custom/traction_trebuchet_shoot",
+  "textures": {
+    "0": "chineseweapons:block/item/iron_caltrop"
+  }
+}

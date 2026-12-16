@@ -49,9 +49,7 @@ public final class BedCrossbowHudRenderer {
 
         float durability = Mth.clamp(
                 crossbow.getHealth() / BedCrossbowEntity.MAX_HEALTH, 0.0F, 1.0F);
-        graphics.blit(DURABILITY_TEXTURE, x, y, 0, 0,
-                DURABILITY_WIDTH, DURABILITY_HEIGHT, DURABILITY_WIDTH, DURABILITY_HEIGHT);
-        maskDurabilityBar(graphics, x, y, durability);
+        renderDurabilityBar(graphics, x, y, durability);
 
         String durabilityText = Component.translatable(
                 "gui.chineseweapons.bed_crossbow.durability",
@@ -81,6 +79,17 @@ public final class BedCrossbowHudRenderer {
         }
         graphics.drawString(minecraft.font, chargeText,
                 chargeTextX, chargeY - 2, 0xFFFFFFFF, true);
+    }
+
+    public static void renderDurabilityBar(GuiGraphics graphics, int x, int y, float durability) {
+        renderDurabilityBar(graphics, DURABILITY_TEXTURE, x, y, durability);
+    }
+
+    public static void renderDurabilityBar(GuiGraphics graphics, ResourceLocation texture,
+                                           int x, int y, float durability) {
+        graphics.blit(texture, x, y, 0, 0,
+                DURABILITY_WIDTH, DURABILITY_HEIGHT, DURABILITY_WIDTH, DURABILITY_HEIGHT);
+        maskDurabilityBar(graphics, x, y, Mth.clamp(durability, 0.0F, 1.0F));
     }
 
     private static void maskDurabilityBar(GuiGraphics graphics, int x, int y, float ratio) {
@@ -118,5 +127,12 @@ public final class BedCrossbowHudRenderer {
                 graphics.fill(from, barY, barX + col + 1, barY + 3, emptyColor);
             }
         }
+    }
+
+    public static void renderChargeBar(GuiGraphics graphics, int x, int y, float charge) {
+        float ratio = Mth.clamp(charge, 0.0F, 1.0F);
+        graphics.blit(CHARGE_TEXTURE, x, y, 0, 0,
+                CHARGE_WIDTH, CHARGE_HEIGHT, CHARGE_WIDTH, CHARGE_HEIGHT);
+        maskChargeBar(graphics, x, y, ratio);
     }
 }

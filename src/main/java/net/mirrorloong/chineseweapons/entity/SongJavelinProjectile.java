@@ -8,6 +8,8 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
@@ -25,6 +27,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.mirrorloong.chineseweapons.ChineseweaponsMod;
 import net.mirrorloong.chineseweapons.init.ChineseweaponsModEntities;
+import net.mirrorloong.chineseweapons.init.ChineseweaponsModItems;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,6 +45,8 @@ public class SongJavelinProjectile extends AbstractArrow {
     private boolean returnSoundPlayed = false;
     private boolean hovering = false;
     private boolean hasHitEntity = false;
+    private float health = 5.0F;
+    private int fireDamageCooldown = 0;
 
     public SongJavelinProjectile(EntityType<? extends AbstractArrow> type, Level level) {
         super(type, level);
@@ -104,6 +109,8 @@ public class SongJavelinProjectile extends AbstractArrow {
         this.isReturning = tag.getBoolean("Returning");
         this.returnSoundPlayed = tag.getBoolean("ReturnSoundPlayed");
         this.hovering = tag.getBoolean("Hovering");
+        this.health = tag.contains("ProjectileHealth")
+                ? tag.getFloat("ProjectileHealth") : 5.0F;
     }
 
     @Override
@@ -121,6 +128,7 @@ public class SongJavelinProjectile extends AbstractArrow {
         tag.putBoolean("Returning", this.isReturning);
         tag.putBoolean("ReturnSoundPlayed", this.returnSoundPlayed);
         tag.putBoolean("Hovering", this.hovering);
+        tag.putFloat("ProjectileHealth", this.health);
     }
 
     @Override
@@ -215,6 +223,18 @@ public class SongJavelinProjectile extends AbstractArrow {
 
         if (this.level().isClientSide) return;
 
+        if (this.fireDamageCooldown > 0) {
+            --this.fireDamageCooldown;
+        }
+        if (!this.isNetherite() && (this.isOnFire() || this.isInLava())
+                && this.fireDamageCooldown <= 0) {
+            this.fireDamageCooldown = 20;
+            this.damageByEnvironment(1.0F);
+            if (this.isRemoved()) {
+                return;
+            }
+        }
+
         if (this.isReturning && this.getOwner() instanceof LivingEntity owner) {
             if (!this.returnSoundPlayed) {
                 this.playSound(SoundEvents.TRIDENT_RETURN, 1.0F, 1.0F);
@@ -278,5 +298,37 @@ public class SongJavelinProjectile extends AbstractArrow {
     @Override
     protected ItemStack getPickupItem() {
         return this.weaponStack.copy();
+    }
+
+    private boolean isNetherite() {
+        return this.weaponStack.is(ChineseweaponsModItems.NETHERITE_SONG_JAVENLIN.get());
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return this.isNetherite();
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (this.isNetherite()) {
+            return false;
+        }
+        if (!source.is(DamageTypeTags.IS_FIRE)
+                && !source.is(DamageTypeTags.IS_EXPLOSION)) {
+            return false;
+        }
+        this.damageByEnvironment(amount);
+        return true;
+    }
+
+    private void damageByEnvironment(float amount) {
+        if (this.isNetherite()) {
+            return;
+        }
+        this.health -= Math.max(1.0F, amount);
+        if (this.health <= 0.0F) {
+            this.discard();
+        }
     }
 }

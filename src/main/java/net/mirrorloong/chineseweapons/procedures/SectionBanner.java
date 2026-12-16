@@ -2,7 +2,6 @@ package net.mirrorloong.chineseweapons.procedures;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -12,7 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.client.event.ContainerScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
@@ -98,9 +97,8 @@ public final class SectionBanner extends CreativeModeTab {
     @Mod.EventBusSubscriber(value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static final class Renderer {
         @SubscribeEvent
-        public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
-            Screen screen = event.getScreen();
-            if (!(screen instanceof CreativeModeInventoryScreen creative)) return;
+        public static void onContainerForeground(ContainerScreenEvent.Render.Foreground event) {
+            if (!(event.getContainerScreen() instanceof CreativeModeInventoryScreen creative)) return;
 
             CreativeModeTab tab = getSelectedTab();
             if (!(tab instanceof SectionBanner sectioned)) return;
@@ -114,14 +112,12 @@ public final class SectionBanner extends CreativeModeTab {
 
             GuiGraphics g = event.getGuiGraphics();
             Font font = creative.getMinecraft().font;
-            int guiLeft = creative.getGuiLeft();
-            int guiTop = creative.getGuiTop();
 
             for (Layout l : layouts) {
                 int screenRow = l.row() - visibleStart;
                 if (screenRow < 0 || screenRow >= VISIBLE_ROWS) continue;
-                int x = guiLeft + 9;
-                int y = guiTop + 18 + screenRow * 18;
+                int x = 9;
+                int y = 18 + screenRow * 18;
                 cwtab_render(g, font, x, y, l);
             }
         }
@@ -140,7 +136,7 @@ public final class SectionBanner extends CreativeModeTab {
             }
 
             float scale = Math.max(0.01f, Math.min(2.0f, l.iconScale()));
-            int iconSize = Math.round(16 * scale);
+            int iconSize = 16;
             Component text = l.text();
             int textWidth = text != null ? font.width(text) : 0;
             int contentWidth = (l.iconId() != null ? iconSize + 2 : 0) + textWidth;
@@ -158,7 +154,8 @@ public final class SectionBanner extends CreativeModeTab {
                     pose.pushPose();
                     pose.translate(cur + 8, y + 1 + 8, 0);
                     pose.scale(scale, scale, 1);
-                    g.renderItem(new ItemStack(icon), -8, -8);
+                    pose.translate(-8, -8, 0);
+                    g.renderItem(new ItemStack(icon), 0, 0);
                     pose.popPose();
                 } else {
                     ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(

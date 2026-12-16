@@ -238,6 +238,15 @@ public class ChineseweaponsModItems {
             () -> new BedCrossbowBoltItem(BedCrossbowBoltItem.BoltKind.TREAD_PEG,
                     new Item.Properties().stacksTo(16)));
 
+    public static final RegistryObject<Item> TRACTION_TREBUCHET = REGISTRY.register("traction_trebuchet",
+            TractionTrebuchetItem::new);
+    public static final RegistryObject<Item> CHINA_CALTROP = REGISTRY.register("china_caltrop",
+            () -> new TrebuchetBombItem(TrebuchetBombKind.CHINA_CALTROP));
+    public static final RegistryObject<Item> IRON_CALTROP = REGISTRY.register("iron_caltrop",
+            () -> new TrebuchetBombItem(TrebuchetBombKind.IRON_CALTROP));
+    public static final RegistryObject<Item> TRACTION_TREBUCHET_SHOOT = REGISTRY.register("traction_trebuchet_shoot",
+            () -> new TrebuchetBombItem(TrebuchetBombKind.SMOKE_BALL));
+
     private static RegistryObject<Item> block(RegistryObject<Block> block) {
         return REGISTRY.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()));
     }

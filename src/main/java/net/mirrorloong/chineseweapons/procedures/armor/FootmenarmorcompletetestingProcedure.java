@@ -19,6 +19,10 @@ import net.mirrorloong.chineseweapons.init.ChineseweaponsModItems;
 
 public class FootmenarmorcompletetestingProcedure {
 
+    private static final int LOW_HEALTH_BUFF_DURATION = 300; // 15 秒
+    private static final int LOW_HEALTH_BUFF_COOLDOWN = 1200; // 60 秒
+    private static final String LOW_HEALTH_LAST_TRIGGER_TAG = "FootmenLowHealthBuff";
+
     public static boolean isFullFootmenArmorSet(LivingEntity livingEntity) {
         ItemStack head = livingEntity.getItemBySlot(EquipmentSlot.HEAD);
         ItemStack chest = livingEntity.getItemBySlot(EquipmentSlot.CHEST);
@@ -87,9 +91,18 @@ public class FootmenarmorcompletetestingProcedure {
         }
 
         if (livingEntity.getHealth() <= 3) {
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 1, false, true));
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 100, 1, false, true));
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 2, false, true));
+            long now = livingEntity.level().getGameTime();
+            var data = livingEntity.getPersistentData();
+            long last = data.getLong(LOW_HEALTH_LAST_TRIGGER_TAG);
+            if (last == 0L || now - last >= LOW_HEALTH_BUFF_COOLDOWN) {
+                livingEntity.addEffect(new MobEffectInstance(
+                        MobEffects.DAMAGE_BOOST, LOW_HEALTH_BUFF_DURATION, 1, false, true));
+                livingEntity.addEffect(new MobEffectInstance(
+                        MobEffects.ABSORPTION, LOW_HEALTH_BUFF_DURATION, 1, false, true));
+                livingEntity.addEffect(new MobEffectInstance(
+                        MobEffects.MOVEMENT_SPEED, LOW_HEALTH_BUFF_DURATION, 2, false, true));
+                data.putLong(LOW_HEALTH_LAST_TRIGGER_TAG, now);
+            }
         }
 
         if (entity.isSprinting() && entity instanceof Player player) {

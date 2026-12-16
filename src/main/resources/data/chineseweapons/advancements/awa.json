@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "item": "chineseweapons:china_caltrop"
+    },
+    "title": {
+      "translate": "advancement.chineseweapons.awa.title"
+    },
+    "description": {
+      "translate": "advancement.chineseweapons.awa.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "chineseweapons:root",
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "code"
+    ]
+  ]
+}

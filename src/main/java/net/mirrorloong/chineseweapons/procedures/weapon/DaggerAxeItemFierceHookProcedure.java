@@ -12,7 +12,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.registries.Registries;
 import java.util.List;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import net.mirrorloong.chineseweapons.ChineseweaponsMod;
+import net.mirrorloong.chineseweapons.entity.BedCrossbowEntity;
+import net.mirrorloong.chineseweapons.entity.TractionTrebuchetEntity;
+import net.mirrorloong.chineseweapons.entity.TractionTrebuchetPartEntity;
 import net.mirrorloong.chineseweapons.compat.WeaponScriptSettings;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.advancements.Advancement;
@@ -54,6 +58,9 @@ public class DaggerAxeItemFierceHookProcedure {
                     Entity.class,
                     collisionBox,
                     candidate -> candidate != sourceEntity && candidate.isAlive()
+                            && !(candidate instanceof TractionTrebuchetEntity)
+                            && !(candidate instanceof TractionTrebuchetPartEntity)
+                            && !(candidate instanceof BedCrossbowEntity)
             );
 
             if (!hitEntities.isEmpty()) {
@@ -132,6 +139,7 @@ public class DaggerAxeItemFierceHookProcedure {
         if (!damaged) {
             return false;
         }
+        tryBoardCaptive(world, targetEntity, sourceEntity);
 
         float chance = getDismountChance(itemstack, targetEntity);
 
@@ -164,6 +172,42 @@ public class DaggerAxeItemFierceHookProcedure {
         }
 
         return true;
+    }
+
+    private static void tryBoardCaptive(LevelAccessor world, LivingEntity target, Entity sourceEntity) {
+        if (!(world instanceof Level level) || target.getVehicle() instanceof TractionTrebuchetEntity) {
+            return;
+        }
+        Player hooker = sourceEntity instanceof Player player ? player : null;
+        AABB targetBox = target.getBoundingBox().inflate(0.5D);
+        for (TractionTrebuchetPartEntity part : level.getEntitiesOfClass(
+                TractionTrebuchetPartEntity.class, targetBox)) {
+            if (!part.getBoundingBox().inflate(0.3D).intersects(targetBox)) {
+                continue;
+            }
+            Entity parent = level.getEntity(part.getParentId());
+            if (parent instanceof TractionTrebuchetEntity trebuchet
+                    && trebuchet.getCaptive() == null) {
+                trebuchet.queueCaptive(target, hooker);
+                trebuchet.boardCaptive(target, hooker);
+                return;
+            }
+        }
+        for (TractionTrebuchetEntity trebuchet : level.getEntitiesOfClass(
+                TractionTrebuchetEntity.class, target.getBoundingBox().inflate(3.0D))) {
+            if (trebuchet.getCaptive() == null
+                    && trebuchet.distanceToSqr(target) <= 9.0D) {
+                trebuchet.queueCaptive(target, hooker);
+                trebuchet.boardCaptive(target, hooker);
+                return;
+            }
+        }
+        // 目标被攻击或击退后可能短暂离开碰撞范围，留给砲车 1 秒补救窗口。
+        for (TractionTrebuchetEntity trebuchet : level.getEntitiesOfClass(
+                TractionTrebuchetEntity.class, target.getBoundingBox().inflate(8.0D))) {
+            trebuchet.queueCaptive(target, hooker);
+            return;
+        }
     }
 
     private static float getDismountChance(ItemStack itemstack, LivingEntity targetEntity) {
